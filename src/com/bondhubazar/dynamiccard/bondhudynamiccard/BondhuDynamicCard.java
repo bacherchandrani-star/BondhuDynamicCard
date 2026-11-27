@@ -1,12 +1,17 @@
-
 package com.bondhubazar.dynamiccard.bondhudynamiccard;
+
+// =============================================
+// Android Imports
+// =============================================
 
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+
 import android.content.res.ColorStateList;
 
 import android.view.Gravity;
@@ -19,6 +24,10 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Button;
 
+// =============================================
+// App Inventor Imports
+// =============================================
+
 import com.google.appinventor.components.annotations.Extension;
 import com.google.appinventor.components.annotations.SimpleFunction;
 import com.google.appinventor.components.annotations.SimpleEvent;
@@ -29,82 +38,141 @@ import com.google.appinventor.components.runtime.HVArrangement;
 import com.google.appinventor.components.runtime.Form;
 import com.google.appinventor.components.runtime.EventDispatcher;
 
+// =============================================
+// Java Imports
+// =============================================
+
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.HashMap;
 
+// =============================================
+// EXTENSION
+// =============================================
+
 @Extension(
-    description = "Bondhu Bazar Product Cards with Full Card Ripple, Cart and Favorites.",
+    description = "Bondhu Bazar Dynamic Product Card with Image, Cart, Quantity, Favorite and Ripple.",
     icon = "icon.png"
 )
 
-public class BondhuDynamicCard extends AndroidNonvisibleComponent {
+public class BondhuDynamicCard
+        extends AndroidNonvisibleComponent {
 
     private final Form form;
 
-    // Product Views
-    private final HashMap<String, View> cards = new HashMap<>();
-    private final HashMap<String, TextView> titles = new HashMap<>();
-    private final HashMap<String, TextView> prices = new HashMap<>();
-    private final HashMap<String, TextView> packs = new HashMap<>();
-    private final HashMap<String, TextView> hearts = new HashMap<>();
-    private final HashMap<String, ImageView> images = new HashMap<>();
-    private final HashMap<String, TextView> quantityLabels = new HashMap<>();
-    private final HashMap<String, Button> addButtons = new HashMap<>();
-    private final HashMap<String, LinearLayout> quantityRows = new HashMap<>();
+    // =============================================
+    // CARD STORAGE
+    // =============================================
 
-    // Product Data
-    private final HashMap<String, Integer> quantities = new HashMap<>();
-    private final HashMap<String, Boolean> favoriteStates = new HashMap<>();
+    private final HashMap<String, View> cards =
+        new HashMap<>();
 
-    // Constructor
+    private final HashMap<String, TextView> titles =
+        new HashMap<>();
+
+    private final HashMap<String, TextView> prices =
+        new HashMap<>();
+
+    private final HashMap<String, TextView> packs =
+        new HashMap<>();
+
+    private final HashMap<String, TextView> hearts =
+        new HashMap<>();
+
+    private final HashMap<String, ImageView> images =
+        new HashMap<>();
+
+    private final HashMap<String, TextView> quantityLabels =
+        new HashMap<>();
+
+    private final HashMap<String, Button> addButtons =
+        new HashMap<>();
+
+    private final HashMap<String, LinearLayout> quantityRows =
+        new HashMap<>();
+
+    // =============================================
+    // PRODUCT DATA
+    // =============================================
+
+    private final HashMap<String, Integer> quantities =
+        new HashMap<>();
+
+    private final HashMap<String, Boolean> favoriteStates =
+        new HashMap<>();
+
+    // =============================================
+    // CONSTRUCTOR
+    // =============================================
+
     public BondhuDynamicCard(ComponentContainer container) {
+
         super(container.$form());
+
         form = container.$form();
     }
 
-    // DP Converter
+    // =============================================
+    // DP CONVERTER
+    // =============================================
+
     private int dp(float value) {
+
         return (int) (
-            value * form.getResources()
-                .getDisplayMetrics().density + 0.5f
+            value *
+            form.getResources()
+                .getDisplayMetrics()
+                .density + 0.5f
         );
     }
 
-    // Rounded Background
-    private GradientDrawable rounded(int color, int radius) {
+    // =============================================
+    // ROUNDED BACKGROUND
+    // =============================================
 
-        GradientDrawable bg = new GradientDrawable();
+    private GradientDrawable rounded(
+        int color,
+        int radius
+    ) {
+
+        GradientDrawable bg =
+            new GradientDrawable();
 
         bg.setColor(color);
+
         bg.setCornerRadius(dp(radius));
 
         return bg;
     }
 
-    // Full Card Ripple
+    // =============================================
+    // CARD RIPPLE
+    // =============================================
+
     private RippleDrawable createCardRipple() {
 
-        GradientDrawable background = rounded(
-            Color.WHITE,
-            18
-        );
+        GradientDrawable background =
+            rounded(Color.WHITE, 18);
 
-        GradientDrawable mask = rounded(
-            Color.WHITE,
-            18
-        );
+        GradientDrawable mask =
+            rounded(Color.WHITE, 18);
 
-        return new RippleDrawable(
+        ColorStateList rippleColor =
             ColorStateList.valueOf(
                 Color.parseColor("#40166534")
-            ),
+            );
+
+        return new RippleDrawable(
+            rippleColor,
             background,
             mask
         );
     }
 
-    // TextView Creator
+    // =============================================
+    // TEXT CREATOR
+    // =============================================
+
     private TextView makeText(
         String text,
         int size,
@@ -114,15 +182,53 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
         TextView view = new TextView(form);
 
         view.setText(text);
+
         view.setTextSize(size);
+
         view.setTextColor(color);
 
         return view;
     }
 
-    // Create Product Card
+    // =============================================
+    // BUTTON CREATOR
+    // =============================================
+
+    private Button makeButton(
+        String text,
+        int textSize,
+        int textColor,
+        int backgroundColor
+    ) {
+
+        Button button = new Button(form);
+
+        button.setText(text);
+
+        button.setTextSize(textSize);
+
+        button.setTextColor(textColor);
+
+        button.setAllCaps(false);
+
+        button.setTypeface(
+            null,
+            Typeface.BOLD
+        );
+
+        button.setBackground(
+            rounded(backgroundColor, 30)
+        );
+
+        return button;
+    }
+
+    // =============================================
+    // CREATE CARD
+    // =============================================
+
     @SimpleFunction(
-        description = "Create a product card with full card ripple."
+        description = "Create a dynamic product card."
     )
 
     public void CreateCard(
@@ -133,41 +239,56 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
         String price
     ) {
 
+        if (parent == null || id == null) {
+            return;
+        }
+
+        if (id.trim().isEmpty()) {
+            return;
+        }
+
         View parentView = parent.getView();
 
         if (!(parentView instanceof ViewGroup)) {
             return;
         }
 
-        ViewGroup container = (ViewGroup) parentView;
+        ViewGroup container =
+            (ViewGroup) parentView;
 
-        // Remove old card if same ID exists
+        // একই ID থাকলে আগের Card মুছে ফেলবে
         if (cards.containsKey(id)) {
             RemoveCard(id);
         }
 
-        // =================================
+        // =============================================
         // OUTER CARD
-        // =================================
+        // =============================================
 
-        FrameLayout card = new FrameLayout(form);
+        FrameLayout card =
+            new FrameLayout(form);
 
-        card.setBackground(rounded(Color.WHITE, 18));
-
-        card.setForeground(createCardRipple());
+        // Ripple-সহ Background
+        card.setBackground(
+            createCardRipple()
+        );
 
         card.setClickable(true);
+
         card.setFocusable(true);
 
         card.setElevation(dp(4));
 
-        // =================================
-        // INNER CONTENT
-        // =================================
+        // =============================================
+        // CONTENT LAYOUT
+        // =============================================
 
-        LinearLayout content = new LinearLayout(form);
+        LinearLayout content =
+            new LinearLayout(form);
 
-        content.setOrientation(LinearLayout.VERTICAL);
+        content.setOrientation(
+            LinearLayout.VERTICAL
+        );
 
         content.setPadding(
             dp(10),
@@ -182,27 +303,42 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
                 FrameLayout.LayoutParams.WRAP_CONTENT
             );
 
-        card.addView(content, contentParams);
+        card.addView(
+            content,
+            contentParams
+        );
 
-        // =================================
+        // =============================================
         // TOP SECTION
-        // =================================
+        // =============================================
 
-        LinearLayout top = new LinearLayout(form);
+        LinearLayout top =
+            new LinearLayout(form);
 
-        top.setOrientation(LinearLayout.HORIZONTAL);
+        top.setOrientation(
+            LinearLayout.HORIZONTAL
+        );
 
-        top.setGravity(Gravity.CENTER_VERTICAL);
+        top.setGravity(
+            Gravity.CENTER_VERTICAL
+        );
 
-        // Product Image
-        ImageView image = new ImageView(form);
+        // =============================================
+        // PRODUCT IMAGE
+        // =============================================
+
+        ImageView image =
+            new ImageView(form);
 
         image.setScaleType(
             ImageView.ScaleType.CENTER_CROP
         );
 
         image.setBackground(
-            rounded(Color.rgb(248, 248, 248), 14)
+            rounded(
+                Color.rgb(248, 248, 248),
+                14
+            )
         );
 
         image.setClipToOutline(true);
@@ -213,16 +349,32 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
                 dp(112)
             );
 
-        top.addView(image, imageParams);
+        top.addView(
+            image,
+            imageParams
+        );
 
-        // Product Details
-        LinearLayout details = new LinearLayout(form);
+        // =============================================
+        // PRODUCT DETAILS
+        // =============================================
 
-        details.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout details =
+            new LinearLayout(form);
 
-        details.setGravity(Gravity.CENTER_VERTICAL);
+        details.setOrientation(
+            LinearLayout.VERTICAL
+        );
 
-        details.setPadding(dp(12), 0, 0, 0);
+        details.setGravity(
+            Gravity.CENTER_VERTICAL
+        );
+
+        details.setPadding(
+            dp(12),
+            0,
+            0,
+            0
+        );
 
         LinearLayout.LayoutParams detailsParams =
             new LinearLayout.LayoutParams(
@@ -231,25 +383,38 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
                 1
             );
 
-        top.addView(details, detailsParams);
-
-        // =================================
-        // NAME AND HEART
-        // =================================
-
-        LinearLayout nameRow = new LinearLayout(form);
-
-        nameRow.setOrientation(LinearLayout.HORIZONTAL);
-
-        nameRow.setGravity(Gravity.CENTER_VERTICAL);
-
-        TextView name = makeText(
-            title,
-            20,
-            Color.BLACK
+        top.addView(
+            details,
+            detailsParams
         );
 
-        name.setTypeface(null, Typeface.BOLD);
+        // =============================================
+        // NAME + HEART
+        // =============================================
+
+        LinearLayout nameRow =
+            new LinearLayout(form);
+
+        nameRow.setOrientation(
+            LinearLayout.HORIZONTAL
+        );
+
+        nameRow.setGravity(
+            Gravity.CENTER_VERTICAL
+        );
+
+        // Product Name
+        TextView name =
+            makeText(
+                title,
+                20,
+                Color.BLACK
+            );
+
+        name.setTypeface(
+            null,
+            Typeface.BOLD
+        );
 
         name.setMaxLines(2);
 
@@ -260,16 +425,29 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
                 1
             );
 
-        nameRow.addView(name, nameParams);
-
-        // Favorite Heart
-        TextView heart = makeText(
-            "♡",
-            30,
-            Color.RED
+        nameRow.addView(
+            name,
+            nameParams
         );
 
-        heart.setGravity(Gravity.CENTER);
+        // =============================================
+        // FAVORITE HEART
+        // =============================================
+
+        TextView heart =
+            makeText(
+                "♡",
+                30,
+                Color.RED
+            );
+
+        heart.setGravity(
+            Gravity.CENTER
+        );
+
+        heart.setClickable(true);
+
+        heart.setFocusable(true);
 
         nameRow.addView(
             heart,
@@ -281,17 +459,21 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
 
         details.addView(nameRow);
 
-        // =================================
+        // =============================================
         // PRICE
-        // =================================
+        // =============================================
 
-        TextView priceText = makeText(
-            price,
-            24,
-            Color.rgb(0, 120, 45)
+        TextView priceText =
+            makeText(
+                price,
+                24,
+                Color.rgb(0, 120, 45)
+            );
+
+        priceText.setTypeface(
+            null,
+            Typeface.BOLD
         );
-
-        priceText.setTypeface(null, Typeface.BOLD);
 
         priceText.setPadding(
             0,
@@ -302,15 +484,16 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
 
         details.addView(priceText);
 
-        // =================================
-        // PACK SIZE
-        // =================================
+        // =============================================
+        // PACK
+        // =============================================
 
-        TextView packText = makeText(
-            pack,
-            14,
-            Color.rgb(35, 130, 75)
-        );
+        TextView packText =
+            makeText(
+                pack,
+                14,
+                Color.rgb(35, 130, 75)
+            );
 
         packText.setPadding(
             dp(8),
@@ -328,30 +511,20 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
 
         details.addView(packText);
 
+        // TOP CONTENT ADD
         content.addView(top);
 
-        // =================================
+        // =============================================
         // ADD TO CART BUTTON
-        // =================================
+        // =============================================
 
-        Button addButton = new Button(form);
-
-        addButton.setText("🛒 Add to Cart");
-
-        addButton.setTextSize(16);
-
-        addButton.setTextColor(Color.WHITE);
-
-        addButton.setAllCaps(false);
-
-        addButton.setTypeface(null, Typeface.BOLD);
-
-        addButton.setBackground(
-            rounded(
-                Color.rgb(20, 145, 55),
-                30
-            )
-        );
+        Button addButton =
+            makeButton(
+                "🛒 Add to Cart",
+                16,
+                Color.WHITE,
+                Color.rgb(20, 145, 55)
+            );
 
         LinearLayout.LayoutParams addParams =
             new LinearLayout.LayoutParams(
@@ -366,45 +539,61 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
             0
         );
 
-        content.addView(addButton, addParams);
+        content.addView(
+            addButton,
+            addParams
+        );
 
-        // =================================
+        // =============================================
         // QUANTITY ROW
-        // =================================
+        // =============================================
 
-        LinearLayout qtyRow = new LinearLayout(form);
+        LinearLayout qtyRow =
+            new LinearLayout(form);
 
         qtyRow.setOrientation(
             LinearLayout.HORIZONTAL
         );
 
-        qtyRow.setGravity(Gravity.CENTER);
-
-        qtyRow.setVisibility(View.GONE);
-
-        // Minus Button
-        Button minus = new Button(form);
-
-        minus.setText("−");
-
-        minus.setTextSize(24);
-
-        minus.setTextColor(Color.WHITE);
-
-        minus.setAllCaps(false);
-
-        minus.setBackground(
-            rounded(Color.RED, 30)
+        qtyRow.setGravity(
+            Gravity.CENTER
         );
 
-        // Quantity Text
-        TextView qtyText = makeText(
-            "1",
-            21,
-            Color.BLACK
+        qtyRow.setVisibility(
+            View.GONE
         );
 
-        qtyText.setGravity(Gravity.CENTER);
+        // =============================================
+        // MINUS BUTTON
+        // =============================================
+
+        Button minus =
+            makeButton(
+                "−",
+                24,
+                Color.WHITE,
+                Color.RED
+            );
+
+        // =============================================
+        // QUANTITY TEXT
+        // =============================================
+
+        TextView qtyText =
+            makeText(
+                "0",
+                21,
+                Color.BLACK
+            );
+
+        qtyText.setTypeface(
+            null,
+            Typeface.BOLD
+        );
+
+        qtyText.setGravity(
+            Gravity.CENTER
+        );
 
         qtyText.setBackground(
             rounded(
@@ -413,25 +602,23 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
             )
         );
 
-        // Plus Button
-        Button plus = new Button(form);
+        // =============================================
+        // PLUS BUTTON
+        // =============================================
 
-        plus.setText("+");
+        Button plus =
+            makeButton(
+                "+",
+                24,
+                Color.WHITE,
+                Color.rgb(0, 150, 45)
+            );
 
-        plus.setTextSize(24);
+        // =============================================
+        // QUANTITY ROW LAYOUT
+        // =============================================
 
-        plus.setTextColor(Color.WHITE);
-
-        plus.setAllCaps(false);
-
-        plus.setBackground(
-            rounded(
-                Color.rgb(0, 150, 45),
-                30
-            )
-        );
-
-        LinearLayout.LayoutParams controlParams =
+        LinearLayout.LayoutParams minusParams =
             new LinearLayout.LayoutParams(
                 0,
                 dp(48),
@@ -452,11 +639,27 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
             0
         );
 
-        qtyRow.addView(minus, controlParams);
+        LinearLayout.LayoutParams plusParams =
+            new LinearLayout.LayoutParams(
+                0,
+                dp(48),
+                1
+            );
 
-        qtyRow.addView(qtyText, numberParams);
+        qtyRow.addView(
+            minus,
+            minusParams
+        );
 
-        qtyRow.addView(plus, controlParams);
+        qtyRow.addView(
+            qtyText,
+            numberParams
+        );
+
+        qtyRow.addView(
+            plus,
+            plusParams
+        );
 
         LinearLayout.LayoutParams qtyParams =
             new LinearLayout.LayoutParams(
@@ -471,11 +674,14 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
             0
         );
 
-        content.addView(qtyRow, qtyParams);
+        content.addView(
+            qtyRow,
+            qtyParams
+        );
 
-        // =================================
-        // SAVE REFERENCES
-        // =================================
+        // =============================================
+        // SAVE VIEWS
+        // =============================================
 
         cards.put(id, card);
 
@@ -499,104 +705,151 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
 
         favoriteStates.put(id, false);
 
-        // =================================
+        // =============================================
         // FAVORITE CLICK
-        // =================================
+        // =============================================
 
         heart.setOnClickListener(v -> {
 
             boolean selected =
-                !favoriteStates.get(id);
+                !Boolean.TRUE.equals(
+                    favoriteStates.get(id)
+                );
 
-            favoriteStates.put(id, selected);
+            favoriteStates.put(
+                id,
+                selected
+            );
 
             heart.setText(
                 selected ? "♥" : "♡"
             );
 
-            FavoriteChanged(id, selected);
+            heart.setTextColor(
+                selected
+                    ? Color.RED
+                    : Color.RED
+            );
+
+            FavoriteChanged(
+                id,
+                selected
+            );
         });
 
-        // =================================
+        // =============================================
         // ADD TO CART CLICK
-        // =================================
+        // =============================================
 
         addButton.setOnClickListener(v -> {
 
-            quantities.put(id, 1);
+            int qty = 1;
 
-            qtyText.setText("1");
-
-            addButton.setVisibility(View.GONE);
-
-            qtyRow.setVisibility(View.VISIBLE);
-
-            AddToCartClicked(id);
-
-            QuantityChanged(id, 1);
-        });
-
-        // =================================
-        // PLUS CLICK
-        // =================================
-
-        plus.setOnClickListener(v -> {
-
-            Integer oldQty = quantities.get(id);
-
-            int qty = (oldQty == null ? 0 : oldQty) + 1;
-
-            quantities.put(id, qty);
+            quantities.put(
+                id,
+                qty
+            );
 
             qtyText.setText(
                 String.valueOf(qty)
             );
 
-            QuantityChanged(id, qty);
+            addButton.setVisibility(
+                View.GONE
+            );
+
+            qtyRow.setVisibility(
+                View.VISIBLE
+            );
+
+            AddToCartClicked(id);
+
+            QuantityChanged(
+                id,
+                qty
+            );
         });
 
-        // =================================
+        // =============================================
+        // PLUS CLICK
+        // =============================================
+
+        plus.setOnClickListener(v -> {
+
+            Integer oldQty =
+                quantities.get(id);
+
+            int qty =
+                (oldQty == null ? 0 : oldQty) + 1;
+
+            quantities.put(
+                id,
+                qty
+            );
+
+            qtyText.setText(
+                String.valueOf(qty)
+            );
+
+            QuantityChanged(
+                id,
+                qty
+            );
+        });
+
+        // =============================================
         // MINUS CLICK
-        // =================================
+        // =============================================
 
         minus.setOnClickListener(v -> {
 
-            Integer oldQty = quantities.get(id);
+            Integer oldQty =
+                quantities.get(id);
 
-            int qty = (oldQty == null ? 0 : oldQty) - 1;
+            int qty =
+                (oldQty == null ? 0 : oldQty) - 1;
 
             if (qty <= 0) {
 
                 qty = 0;
 
-                qtyRow.setVisibility(View.GONE);
+                qtyRow.setVisibility(
+                    View.GONE
+                );
 
-                addButton.setVisibility(View.VISIBLE);
+                addButton.setVisibility(
+                    View.VISIBLE
+                );
             }
 
-            quantities.put(id, qty);
+            quantities.put(
+                id,
+                qty
+            );
 
             qtyText.setText(
                 String.valueOf(qty)
             );
 
-            QuantityChanged(id, qty);
+            QuantityChanged(
+                id,
+                qty
+            );
         });
 
-        // =================================
+        // =============================================
         // CARD CLICK
-        // =================================
+        // =============================================
 
         card.setOnClickListener(v -> {
 
-            // Card background click.
-            // Add a CardClicked event here if needed.
+            CardClicked(id);
 
         });
 
-        // =================================
+        // =============================================
         // ADD CARD TO PARENT
-        // =================================
+        // =============================================
 
         LinearLayout.LayoutParams cardParams =
             new LinearLayout.LayoutParams(
@@ -611,17 +864,24 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
             dp(7)
         );
 
-        container.addView(card, cardParams);
+        container.addView(
+            card,
+            cardParams
+        );
+
+        // =============================================
+        // CARD CREATED EVENT
+        // =============================================
 
         CardCreated(id);
     }
 
-    // =================================
-    // SET PRODUCT IMAGE
-    // =================================
+    // =============================================
+    // SET IMAGE FROM URL
+    // =============================================
 
     @SimpleFunction(
-        description = "Set product image using URL."
+        description = "Load a product image from an image URL."
     )
 
     public void SetImage(
@@ -629,57 +889,114 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
         String imageUrl
     ) {
 
-        ImageView image = images.get(id);
+        ImageView image =
+            images.get(id);
 
         if (image == null) {
             return;
         }
 
+        if (imageUrl == null ||
+            imageUrl.trim().isEmpty()) {
+
+            ImageError(
+                id,
+                "Image URL is empty"
+            );
+
+            return;
+        }
+
+        final String finalUrl =
+            imageUrl.trim();
+
         new Thread(() -> {
 
             HttpURLConnection connection = null;
 
+            Bitmap bitmap = null;
+
             try {
 
-                URL url = new URL(imageUrl);
+                URL url =
+                    new URL(finalUrl);
 
-                connection = (HttpURLConnection)
+                connection =
+                    (HttpURLConnection)
                     url.openConnection();
 
-                connection.setConnectTimeout(10000);
+                connection.setConnectTimeout(
+                    15000
+                );
 
-                connection.setReadTimeout(10000);
+                connection.setReadTimeout(
+                    15000
+                );
 
-                connection.setDoInput(true);
+                connection.setRequestMethod(
+                    "GET"
+                );
+
+                connection.setDoInput(
+                    true
+                );
 
                 connection.connect();
 
-                Bitmap bitmap = BitmapFactory.decodeStream(
-                    connection.getInputStream()
-                );
+                int responseCode =
+                    connection.getResponseCode();
 
-                if (bitmap == null) {
-                    throw new Exception("Invalid image");
+                if (responseCode !=
+                    HttpURLConnection.HTTP_OK) {
+
+                    throw new Exception(
+                        "HTTP Error: " +
+                        responseCode
+                    );
                 }
 
-                final Bitmap result = bitmap;
+                bitmap =
+                    BitmapFactory.decodeStream(
+                        connection.getInputStream()
+                    );
+
+                if (bitmap == null) {
+
+                    throw new Exception(
+                        "Unable to decode image"
+                    );
+                }
+
+                final Bitmap finalBitmap =
+                    bitmap;
 
                 form.runOnUiThread(() -> {
 
+                    // Card এখনও আছে কি না পরীক্ষা
                     if (images.get(id) == image) {
-                        image.setImageBitmap(result);
+
+                        image.setImageBitmap(
+                            finalBitmap
+                        );
                     }
 
                 });
 
             } catch (Exception e) {
 
-                final String error = e.getMessage();
+                final String error =
+                    e.getMessage() == null
+                        ? "Unknown image error"
+                        : e.getMessage();
 
                 form.runOnUiThread(() -> {
 
                     if (images.get(id) == image) {
-                        ImageError(id, error);
+
+                        ImageError(
+                            id,
+                            error
+                        );
                     }
 
                 });
@@ -687,6 +1004,7 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
             } finally {
 
                 if (connection != null) {
+
                     connection.disconnect();
                 }
             }
@@ -694,12 +1012,12 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
         }).start();
     }
 
-    // =================================
+    // =============================================
     // SET TITLE
-    // =================================
+    // =============================================
 
     @SimpleFunction(
-        description = "Change product name."
+        description = "Change product title."
     )
 
     public void SetTitle(
@@ -707,14 +1025,20 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
         String title
     ) {
 
-        if (titles.containsKey(id)) {
-            titles.get(id).setText(title);
+        TextView view =
+            titles.get(id);
+
+        if (view != null) {
+
+            view.setText(
+                title
+            );
         }
     }
 
-    // =================================
+    // =============================================
     // SET PRICE
-    // =================================
+    // =============================================
 
     @SimpleFunction(
         description = "Change product price."
@@ -725,14 +1049,20 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
         String price
     ) {
 
-        if (prices.containsKey(id)) {
-            prices.get(id).setText(price);
+        TextView view =
+            prices.get(id);
+
+        if (view != null) {
+
+            view.setText(
+                price
+            );
         }
     }
 
-    // =================================
+    // =============================================
     // SET PACK
-    // =================================
+    // =============================================
 
     @SimpleFunction(
         description = "Change product pack size."
@@ -743,58 +1073,80 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
         String pack
     ) {
 
-        if (packs.containsKey(id)) {
-            packs.get(id).setText(pack);
+        TextView view =
+            packs.get(id);
+
+        if (view != null) {
+
+            view.setText(
+                pack
+            );
         }
     }
 
-    // =================================
+    // =============================================
     // GET QUANTITY
-    // =================================
+    // =============================================
 
     @SimpleFunction(
         description = "Get current product quantity."
     )
 
-    public int GetQuantity(String id) {
+    public int GetQuantity(
+        String id
+    ) {
 
-        Integer qty = quantities.get(id);
+        Integer qty =
+            quantities.get(id);
 
-        return qty == null ? 0 : qty;
+        return qty == null
+            ? 0
+            : qty;
     }
 
-    // =================================
-    // CHECK FAVORITE
-    // =================================
+    // =============================================
+    // IS FAVORITE
+    // =============================================
 
     @SimpleFunction(
-        description = "Check whether product is favorite."
+        description = "Check whether a product is favorite."
     )
 
-    public boolean IsFavorite(String id) {
+    public boolean IsFavorite(
+        String id
+    ) {
 
-        Boolean value = favoriteStates.get(id);
+        Boolean value =
+            favoriteStates.get(id);
 
-        return value != null && value;
+        return value != null &&
+               value;
     }
 
-    // =================================
+    // =============================================
     // REMOVE CARD
-    // =================================
+    // =============================================
 
     @SimpleFunction(
-        description = "Remove a product card."
+        description = "Remove a product card using its ID."
     )
 
-    public void RemoveCard(String id) {
+    public void RemoveCard(
+        String id
+    ) {
 
-        View card = cards.get(id);
+        View card =
+            cards.get(id);
 
-        if (card != null &&
-            card.getParent() instanceof ViewGroup) {
+        if (card != null) {
 
-            ((ViewGroup) card.getParent())
-                .removeView(card);
+            if (card.getParent()
+                instanceof ViewGroup) {
+
+                ((ViewGroup)
+                    card.getParent())
+                    .removeView(card);
+            }
         }
 
         cards.remove(id);
@@ -820,21 +1172,29 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
         favoriteStates.remove(id);
     }
 
-    // =================================
+    // =============================================
     // CLEAR ALL CARDS
-    // =================================
+    // =============================================
 
     @SimpleFunction(
-        description = "Remove all product cards."
+        description = "Remove all cards from the given arrangement."
     )
 
-    public void ClearCards(HVArrangement parent) {
+    public void ClearCards(
+        HVArrangement parent
+    ) {
 
-        View view = parent.getView();
+        if (parent == null) {
+            return;
+        }
+
+        View view =
+            parent.getView();
 
         if (view instanceof ViewGroup) {
 
-            ((ViewGroup) view).removeAllViews();
+            ((ViewGroup)
+                view).removeAllViews();
         }
 
         cards.clear();
@@ -860,15 +1220,17 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
         favoriteStates.clear();
     }
 
-    // =================================
-    // EVENTS
-    // =================================
+    // =============================================
+    // CARD CREATED EVENT
+    // =============================================
 
     @SimpleEvent(
-        description = "Fires when a product card is created."
+        description = "Triggered when a product card is created."
     )
 
-    public void CardCreated(String id) {
+    public void CardCreated(
+        String id
+    ) {
 
         EventDispatcher.dispatchEvent(
             this,
@@ -877,10 +1239,105 @@ public class BondhuDynamicCard extends AndroidNonvisibleComponent {
         );
     }
 
+    // =============================================
+    // ADD TO CART EVENT
+    // =============================================
+
     @SimpleEvent(
-        description = "Fires when Add to Cart is clicked."
+        description = "Triggered when Add to Cart is clicked."
     )
 
-    public void AddToCartClicked(String id) {
+    public void AddToCartClicked(
+        String id
+    ) {
 
-      
+        EventDispatcher.dispatchEvent(
+            this,
+            "AddToCartClicked",
+            id
+        );
+    }
+
+    // =============================================
+    // QUANTITY CHANGED EVENT
+    // =============================================
+
+    @SimpleEvent(
+        description = "Triggered whenever product quantity changes."
+    )
+
+    public void QuantityChanged(
+        String id,
+        int quantity
+    ) {
+
+        EventDispatcher.dispatchEvent(
+            this,
+            "QuantityChanged",
+            id,
+            quantity
+        );
+    }
+
+    // =============================================
+    // FAVORITE CHANGED EVENT
+    // =============================================
+
+    @SimpleEvent(
+        description = "Triggered when favorite state changes."
+    )
+
+    public void FavoriteChanged(
+        String id,
+        boolean isFavorite
+    ) {
+
+        EventDispatcher.dispatchEvent(
+            this,
+            "FavoriteChanged",
+            id,
+            isFavorite
+        );
+    }
+
+    // =============================================
+    // CARD CLICKED EVENT
+    // =============================================
+
+    @SimpleEvent(
+        description = "Triggered when the card background is clicked."
+    )
+
+    public void CardClicked(
+        String id
+    ) {
+
+        EventDispatcher.dispatchEvent(
+            this,
+            "CardClicked",
+            id
+        );
+    }
+
+    // =============================================
+    // IMAGE ERROR EVENT
+    // =============================================
+
+    @SimpleEvent(
+        description = "Triggered when an image fails to load."
+    )
+
+    public void ImageError(
+        String id,
+        String error
+    ) {
+
+        EventDispatcher.dispatchEvent(
+            this,
+            "ImageError",
+            id,
+            error
+        );
+    }
+
+}
